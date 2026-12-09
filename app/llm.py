@@ -73,9 +73,7 @@ async def chat_json(
                     f"{base_url.rstrip('/')}/chat/completions", json=payload, headers=headers
                 )
                 if response.status_code >= 400:
-                    raise LLMError(
-                        f"{model} returned HTTP {response.status_code}: {response.text[:300]}"
-                    )
+                    raise LLMError(f"{model} returned HTTP {response.status_code}")
                 data = response.json()
                 content = data["choices"][0]["message"]["content"]
                 return extract_json(content)

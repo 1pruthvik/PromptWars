@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from .models import PlanRequest
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
+logger = logging.getLogger("agent_trio")
 
 app = FastAPI(
     title="The Agent Trio — AI Event Planner",
@@ -30,18 +32,33 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Accept", "Content-Type"],
 )
 
 
 @app.middleware("http")
 async def fresh_frontend_assets(request: Request, call_next):
-    """Avoid a stale cached index mixing with newer JS/CSS in previews."""
+    """Set safe browser headers and avoid stale frontend asset mixes."""
     response = await call_next(request)
     path = request.url.path
     if path == "/" or path.endswith((".js", ".css", ".html")):
         response.headers["Cache-Control"] = "no-cache, must-revalidate"
+
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault(
+        "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+    )
+    # Swagger UI uses its own inline/CDN assets, so leave /docs unrestricted.
+    if path not in {"/docs", "/redoc", "/openapi.json"}:
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; script-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+            "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+        )
     return response
 
 
@@ -131,8 +148,12 @@ async def stream_plan(
         async def runner() -> None:
             try:
                 await run_pipeline(req, settings, emit)
-            except Exception as exc:  # noqa: BLE001
-                await queue.put({"type": "error", "text": f"Pipeline failed: {exc}"})
+            except Exception:  # noqa: BLE001
+                logger.exception("Plan stream failed")
+                await queue.put({
+                    "type": "error",
+                    "text": "Plan generation failed. Please retry or use offline mode.",
+                })
             finally:
                 await queue.put(None)
 

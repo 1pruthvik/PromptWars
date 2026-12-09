@@ -62,7 +62,10 @@ def brief(req: PlanRequest) -> str:
 
 
 def fallback_notice(agent: str, exc: Exception) -> str:
-    return f"{agent} could not reach its LLM ({exc}). Switched to the built-in rule engine for this step."
+    return (
+        f"{agent} could not reach its LLM ({type(exc).__name__}). "
+        "Switched to the built-in rule engine for this step."
+    )
 
 
 __all__ = ["AgentContext", "EmitFn", "LLMError", "brief", "fallback_notice"]

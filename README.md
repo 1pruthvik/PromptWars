@@ -9,6 +9,18 @@ Built for **[PromptWars × Syntax Squad](https://hack2skill.com/event/promptwars
 
 ---
 
+## Challenge fit
+
+- **Chosen vertical:** practical event planning / AI productivity.
+- **Primary user:** a solo organiser who needs a usable first plan without coordinating several spreadsheets and vendor notes.
+- **Approach:** separate planning, execution and criticism into three explicit roles, then verify the result with deterministic code rather than trusting a model's self-assessment.
+- **Why this is agentic:** the Advocate can reject a draft, return structured issues to the Workhorse, and trigger a bounded revision loop. The agents do not merely produce three independent answers.
+- **Real-world output:** a timed schedule, an exactly allocated budget, a dated checklist, four resilience scenarios, and exportable artifacts that a human can review and edit.
+
+The repository is public at **https://github.com/1pruthvik/PromptWars** and contains the complete application, prompts, tests, container configuration and this README.
+
+---
+
 ## What it does
 
 You enter:
@@ -104,10 +116,23 @@ All implementation here is original Python/JS written for this repo; the ideas a
 
 ---
 
+## Assumptions and limitations
+
+- The user supplies the event date, guest count and total budget; the application treats them as planning constraints, not verified vendor quotes.
+- Dates are interpreted as a single event day in the user's local context. The app does not query venue availability, weather, maps, travel time, tax rules or local regulations.
+- Budget figures are estimates in the selected currency. They are not bookings, payments or financial advice; vendor prices and availability must be confirmed by a human.
+- Generated schedules assume the activities can happen at the stated venue or within the supplied notes. Permits, accessibility needs, insurance and safety decisions remain human responsibilities.
+- LLM responses are treated as untrusted drafts. Strict schemas plus deterministic checks decide whether the UI can show **Verified**; a model cannot award that badge itself.
+- Without API credentials, the app uses its deterministic offline engine. If an LLM is enabled, the event brief is sent to the selected third-party provider and that provider's terms apply.
+- Saved plans and checklist ticks stay in the current browser's `localStorage`. There is no account system, server-side database or cross-device sync.
+- The revision loop is intentionally bounded (`MAX_REVISIONS`, default 2). If issues remain, the UI shows them instead of pretending the plan is perfect.
+
+---
+
 ## Quickstart (local)
 
 ```bash
-git clone https://github.com/<your-username>/PromptWars.git
+git clone https://github.com/1pruthvik/PromptWars.git
 cd PromptWars
 
 python -m venv .venv
@@ -130,6 +155,14 @@ PROVIDER=offline pytest -q
 ```
 
 21 tests cover budget math, schedule overlap repair, checklist essentials, all event templates, the 7 code checks, stress scenarios, validation, the sync API and the SSE stream.
+
+### Security and privacy notes
+
+- `.env` is git-ignored; only the empty `.env.example` template is tracked. Provider keys are read from environment variables and used only server-side.
+- Request bodies and query parameters are validated and bounded with Pydantic/FastAPI. Model names select provider payloads, but users cannot supply an arbitrary provider URL.
+- Dynamic text is escaped before insertion into the DOM, and saved-plan data is parsed defensively. Links, API output and LLM output are not trusted as executable code.
+- The public API has no accounts, payments or private records. Browser storage can be cleared at any time; no analytics or tracking scripts are included.
+- LLM output is never executed. Budget totals, schedule order and verification badges are recomputed by local code.
 
 ---
 
@@ -279,6 +312,17 @@ All agents are forced to return strict JSON so the pipeline is machine-checkable
 > Just shipped **The Agent Trio — AI Event Planner** at PromptWars × Syntax Squad! 🧠🛠️😈
 > One brief in → a checked schedule, budget and checklist out. The Mastermind plans, the Workhorse builds, and the Devil's Advocate sends mistakes back until the plan is actually usable. Built with FastAPI + vanilla JS, runs on GitHub Models / Hugging Face / a zero-key rule engine, and deploys with one Docker command.
 > #PromptWars #SyntaxSquad #Hack2Skill #AI #VibeCoding
+
+---
+
+## Submission rule checklist
+
+- **Public repository:** https://github.com/1pruthvik/PromptWars (visibility: public).
+- **Size:** the tracked application is well below the 10 MB limit; no datasets, media bundles, dependencies or build output are committed.
+- **Branching:** `main` is the single long-lived branch. Short-lived work is merged by pull request and its remote branch is deleted.
+- **Attempts:** at most two official submissions are made through the event portal; this repository does not automate or bypass the submission process.
+- **Required documentation:** the chosen vertical, approach, architecture, operation, assumptions and limitations are documented above.
+- **Verification:** CI runs the offline test suite on every push and pull request.
 
 ---
 
