@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: agent-trio
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PROVIDER
+        value: auto
+      - key: MAX_REVISIONS
+        value: "2"
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: HF_TOKEN
+        sync: false
+      - key: MASTERMIND_MODEL
+        sync: false
+      - key: WORKHORSE_MODEL
+        sync: false
+      - key: ADVOCATE_MODEL
+        sync: false

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Agent Trio · AI Event Planner</title>
+  <meta name="description" content="Three AI agents plan your event in 3D: Mastermind breaks it down, Workhorse builds it, Devil's Advocate stress-tests it." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/vendor/three.min.js" defer></script>
+  <script src="/scene.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <canvas id="bg3d" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="The Agent Trio home">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-text">
+        <strong>Agent Trio</strong>
+        <small>AI event planner</small>
+      </span>
+    </a>
+    <div class="nav-actions">
+      <span id="providerBadge" class="pill pill-muted">connecting…</span>
+      <button id="savedBtn" class="btn btn-glass btn-sm" type="button">
+        Saved plans <span id="savedCount" class="count">0</span>
+      </button>
+      <a class="btn btn-glass btn-sm hide-mobile" href="https://hack2skill.com/event/promptwars-x-synatxsquad" target="_blank" rel="noreferrer">Hackathon ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="pulse-dot"></span> PromptWars × Syntax Squad</p>
+        <h1>Your event.<br /><span class="gradient-text">Three minds.</span><br />One verified plan.</h1>
+        <p class="hero-sub">
+          Mastermind breaks it down. Workhorse builds it. Devil's Advocate attacks it.
+          You get a schedule, budget and checklist that survived the argument — verified in code, not just by AI.
+        </p>
+        <div class="hero-actions">
+          <button id="startBtn" class="btn btn-primary" type="button">Plan my event <span aria-hidden="true">→</span></button>
+          <button id="demoRunBtn" class="btn btn-glass" type="button">▶ Watch a live run</button>
+        </div>
+        <div class="hero-stats">
+          <div><strong>3</strong><span>specialised agents</span></div>
+          <div><strong>7</strong><span>code checks</span></div>
+          <div><strong>4</strong><span>stress scenarios</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal">
+        <div class="visual-frame">
+          <canvas id="agent3d" aria-label="Three AI agent orbs orbiting a planning core"></canvas>
+          <div class="visual-top"><span class="live-chip">● LIVE CONSTELLATION</span><span>move to look</span></div>
+          <div class="visual-legend">
+            <span><i class="dot dot-purple"></i>Mastermind</span>
+            <span><i class="dot dot-cyan"></i>Workhorse</span>
+            <span><i class="dot dot-rose"></i>Devil's Advocate</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace">
+      <form id="planForm" class="card brief-card reveal">
+        <div class="card-head">
+          <div>
+            <p class="step">01 · EVENT BRIEF</p>
+            <h2>Tell the trio</h2>
+          </div>
+          <button type="button" id="demoBtn" class="btn btn-ghost btn-sm">Load demo</button>
+        </div>
+
+        <label class="field">
+          <span>Event name <em>optional</em></span>
+          <input id="event_name" name="event_name" type="text" maxlength="80" placeholder="e.g. Aarav & Diya's Wedding" />
+        </label>
+
+        <div class="field-row two">
+          <label class="field">
+            <span>Event type</span>
+            <select id="event_type" name="event_type">
+              <option>Wedding</option>
+              <option>Engagement</option>
+              <option>Birthday Party</option>
+              <option>Baby Shower</option>
+              <option>Corporate Event</option>
+              <option>Conference</option>
+              <option>Private Party</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Event date</span>
+            <input id="event_date" name="event_date" type="date" required />
+          </label>
+        </div>
+
+        <div class="field-row three">
+          <label class="field">
+            <span>Guests</span>
+            <input id="guests" name="guests" type="number" min="1" max="100000" value="200" required />
+          </label>
+          <label class="field">
+            <span>Budget</span>
+            <input id="budget" name="budget" type="number" min="1" step="1000" value="500000" required />
+          </label>
+          <label class="field">
+            <span>Currency</span>
+            <select id="currency" name="currency">
+              <option>INR</option><option>USD</option><option>EUR</option><option>GBP</option>
+              <option>AED</option><option>SGD</option><option>AUD</option><option>CAD</option><option>JPY</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>City <em>optional</em></span>
+          <input id="city" name="city" type="text" maxlength="80" placeholder="e.g. Bengaluru" />
+        </label>
+
+        <label class="field">
+          <span>Notes <em>optional</em></span>
+          <textarea id="notes" name="notes" rows="3" maxlength="600" placeholder="Outdoor lawn, vegetarian menu, kids attending, must-have rituals…"></textarea>
+        </label>
+
+        <button id="runBtn" class="btn btn-primary btn-run" type="submit">
+          <span class="btn-label">Generate my event plan</span>
+          <span class="btn-spinner" hidden></span>
+        </button>
+        <p class="form-hint" id="engineHint">Runs on the built-in engine when no API key is configured.</p>
+      </form>
+
+      <section class="card room-card reveal">
+        <div class="card-head">
+          <div>
+            <p class="step">02 · AGENT ROOM</p>
+            <h2>Watch them argue</h2>
+          </div>
+          <span class="live-dot" id="liveDot" hidden>LIVE</span>
+        </div>
+
+        <div class="room-visual">
+          <canvas id="room3d" aria-hidden="true"></canvas>
+          <div class="room-caption">Pulses show work moving between agents · red means sent back</div>
+        </div>
+
+        <div class="agent-list">
+          <article class="agent" id="agent-mastermind">
+            <div class="agent-icon">🧠</div>
+            <div class="agent-body">
+              <div class="agent-title">Mastermind <span class="agent-status">idle</span></div>
+              <p>Breaks the brief into steps and assigns the work.</p>
+              <code class="agent-model">—</code>
+            </div>
+          </article>
+          <article class="agent" id="agent-workhorse">
+            <div class="agent-icon">🛠️</div>
+            <div class="agent-body">
+              <div class="agent-title">Workhorse <span class="agent-status">idle</span></div>
+              <p>Builds the schedule, budget split and checklist.</p>
+              <code class="agent-model">—</code>
+            </div>
+          </article>
+          <article class="agent" id="agent-advocate">
+            <div class="agent-icon">😈</div>
+            <div class="agent-body">
+              <div class="agent-title">Devil's Advocate <span class="agent-status">idle</span></div>
+              <p>Hunts for mistakes and sends work back to be fixed.</p>
+              <code class="agent-model">—</code>
+            </div>
+          </article>
+        </div>
+
+        <div class="feed-wrap">
+          <div class="feed-head">Live transcript</div>
+          <div id="feed" class="feed" aria-live="polite">
+            <p class="feed-empty">Your agents are waiting for a brief.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="results" class="results" hidden>
+      <div class="card result-hero reveal">
+        <div class="result-copy">
+          <p class="eyebrow" id="resultEyebrow">YOUR PLAN</p>
+          <h2 id="resultTitle">Event plan</h2>
+          <p id="resultMeta" class="result-meta"></p>
+          <div id="resultBadges" class="badge-row"></div>
+        </div>
+        <div class="score-ring" id="scoreRing">
+          <span id="scoreValue">0</span>
+          <small>READINESS</small>
+        </div>
+      </div>
+
+      <div class="action-bar reveal">
+        <button class="btn btn-glass btn-sm" id="savePlanBtn" type="button">★ Save plan</button>
+        <button class="btn btn-glass btn-sm" id="replayBtn" type="button">↻ Replay run</button>
+        <span class="action-spacer"></span>
+        <button class="btn btn-glass btn-sm" id="exportMd" type="button">Export Markdown</button>
+        <button class="btn btn-glass btn-sm" id="exportJson" type="button">JSON</button>
+        <button class="btn btn-glass btn-sm" id="printBtn" type="button">Print</button>
+      </div>
+
+      <div class="card results-card reveal">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="overview" type="button">Overview</button>
+          <button class="tab" data-tab="schedule" type="button">Schedule</button>
+          <button class="tab" data-tab="budget" type="button">Budget</button>
+          <button class="tab" data-tab="checklist" type="button">Checklist</button>
+          <button class="tab" data-tab="resilience" type="button">Resilience</button>
+          <button class="tab" data-tab="whatif" type="button">What if…?</button>
+        </div>
+
+        <div id="tab-overview" class="tab-panel active"></div>
+        <div id="tab-schedule" class="tab-panel"></div>
+        <div id="tab-budget" class="tab-panel"></div>
+        <div id="tab-checklist" class="tab-panel"></div>
+        <div id="tab-resilience" class="tab-panel"></div>
+        <div id="tab-whatif" class="tab-panel"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built for <strong>PromptWars × Syntax Squad</strong> · Solo vibe-coding sprint</span>
+    <span id="footerEngine">rule engine</span>
+  </footer>
+
+  <dialog id="savedDialog" class="dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="step">YOUR LIBRARY</p>
+        <h2>Saved plans</h2>
+      </div>
+      <button id="closeSaved" class="btn btn-ghost btn-sm" type="button" aria-label="Close">✕</button>
+    </div>
+    <div id="savedList" class="saved-list"></div>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+</body>
+</html>

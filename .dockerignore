@@ -1,0 +1,16 @@
+.dockerignore
+.git
+.gitignore
+.env
+.env.local
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+tests
+README.md
+render.yaml
+requirements-dev.txt
+*.log
+.DS_Store

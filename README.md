@@ -1,0 +1,279 @@
+# The Agent Trio — AI Event Planner
+
+**Three AI agents. One practical, checked, ready-to-use event plan.**
+
+Built for **[PromptWars × Syntax Squad](https://hack2skill.com/event/promptwars-x-synatxsquad)** — a solo, online, prompt-driven hackathon. The surprise problem statement was *"The Agent Trio (AI Event Planner)"*: take an event type, date, budget and guest count, then let three agents collaborate on a schedule, budget split and checklist, with a built-in critic that sends mistakes back for repair.
+
+> A single AI can draft a plan quickly, but it may not catch its own mistakes.
+> The Agent Trio fixes that with an explicit **build → review → revise** loop.
+
+---
+
+## What it does
+
+You enter:
+
+- **Event type** (wedding, engagement, birthday, baby shower, corporate, conference, party, or custom)
+- **Date**, **budget + currency**, **guest count**
+- Optional: event name, city, notes
+
+Three agents then work as a team:
+
+| Agent | Role | Default LLM (GitHub Models) |
+|---|---|---|
+| 🧠 **Mastermind** | Breaks the brief into steps, derives budget-per-guest, assigns work, sets risk focus | `openai/gpt-4o` |
+| 🛠️ **Workhorse** | Builds the run-of-show, budget split and checklist; revises on feedback | `meta/Llama-3.3-70B-Instruct` |
+| 😈 **Devil's Advocate** | Hunts for budget overruns, timing clashes, missing tasks, unrealistic assumptions; sends work back | `mistral-ai/Mistral-large-2411` |
+
+The loop runs until the plan is approved (or the revision budget is exhausted, in which case the open notes are shown honestly).
+
+### Output
+
+- **Schedule** — timed run-of-show with owners, buffers and no overlaps
+- **Budget** — category split that sums exactly to your budget, an 8% contingency reserve and per-guest realism checks
+- **Checklist** — 15–25 tasks grouped by area, with priority and due dates
+- **Verified ✓ badge** — earned only when 7 deterministic code checks pass and the review loop approves
+- **Resilience report** — four real-world shocks tested in code: vendor cancellation, +20% guests, rain, 45-minute late start
+- **What-if re-planning** — change budget/guest sliders, run the trio again, and see a before → after diff
+- **Saved plans + instant replay** — keep plans in the browser, reopen them, or replay the agent run with zero API calls
+- **Exports** — Markdown, JSON, print; interactive checklist saved in `localStorage`
+
+### The 3D frontend
+
+The UI is built around **Three.js** (vendored locally, no CDN dependency):
+
+- a full-page particle starfield with mouse parallax;
+- two live **agent constellations** — three glowing orbs orbiting a planning core;
+- agents light up while working, turn green when done, and fire a **red pulse back to Workhorse** when the Devil's Advocate rejects a draft;
+- glassmorphism, bento grids, scroll reveals, animated gradients, and a responsive mobile layout.
+
+If WebGL is unavailable, the app degrades to a CSS gradient background and remains fully functional.
+
+---
+
+## Architecture
+
+```
+Browser (vanilla JS, SSE)                FastAPI (app/main.py)
+  │  GET /api/plan/stream?brief...          │
+  └───────────────────────────────────────▶│
+                                            ▼
+                                  app/agents/orchestrator.py
+                                            │
+                 ┌──────────────────────────┼───────────────────────────┐
+                 ▼                          ▼                           ▼
+          Mastermind  ───────────────▶  Workhorse  ───────────────▶  Devil's Advocate
+          plan + tasks                draft v1                       verdict + issues
+                                          ▲                                │
+                                          └────────── revise ──────────────┘
+                                                 (max N loops)
+                                            │
+                              ┌─────────────┴─────────────┐
+                              ▼                           ▼
+                      LLM providers                  Rule engine
+                  (GitHub / HF / OpenAI)          (app/rules.py)
+                                            │
+                              ┌─────────────┴─────────────┐
+                              ▼                           ▼
+                        app/checks.py                app/stress.py
+                        7 code checks              4 shock scenarios
+```
+
+**Zero-key demo mode:** if no API token is configured, all three agents run on a built-in deterministic rule engine. It is not a canned screenshot — it generates schedules, budgets and checklists from event templates, and the Devil's Advocate genuinely detects the first draft's over-budget allocation, timing clash and missing compliance tasks. That makes the project demo-able anywhere, including in a judging room with no internet.
+
+If a configured LLM fails mid-run, that agent silently falls back to the rule engine and the UI says so. The app never dies on stage.
+
+## Ideas borrowed from the community
+
+Before building, I searched GitHub for other PromptWars / AI event-planner projects and studied the strongest ones:
+
+- **[tharunkumardeveloper/amberox](https://github.com/tharunkumardeveloper/amberox)** — the best implementation of this exact problem statement. Borrowed in spirit: deterministic "Verified" checks, the resilience/stress report, what-if re-planning with diffs, saved-plan replay, and the 8% contingency target.
+- **[Dipti-4428/promptwars-2026](https://github.com/Dipti-4428/promptwars-2026)** — EventPilot AI. Borrowed the saved-events dashboard idea and the clean separation between agent logic and UI.
+
+All implementation here is original Python/JS written for this repo; the ideas above are credited because good engineering means learning from prior art.
+
+---
+
+## Quickstart (local)
+
+```bash
+git clone https://github.com/<your-username>/PromptWars.git
+cd PromptWars
+
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# optional: configure LLM providers
+cp .env.example .env
+
+uvicorn app.main:app --host 0.0.0.0 --port 7860
+```
+
+Open **http://localhost:7860**. Click **Load demo** then **Generate my event plan**.
+
+### Run tests
+
+```bash
+pip install -r requirements-dev.txt
+PROVIDER=offline pytest -q
+```
+
+21 tests cover budget math, schedule overlap repair, checklist essentials, all event templates, the 7 code checks, stress scenarios, validation, the sync API and the SSE stream.
+
+---
+
+## Model providers (GitHub Models / Hugging Face / OpenAI / offline)
+
+Provider auto-detection order: `GITHUB_TOKEN` → `HF_TOKEN` → `OPENAI_API_KEY` → offline. Force one with `PROVIDER=github|huggingface|openai|offline`.
+
+| Env var | Purpose |
+|---|---|
+| `PROVIDER` | `auto` (default), `github`, `huggingface`, `openai`, `offline` |
+| `GITHUB_TOKEN` | GitHub PAT with Models access — uses `https://models.github.ai/inference` |
+| `HF_TOKEN` | Hugging Face token — uses `https://router.huggingface.co/v1` |
+| `OPENAI_API_KEY` | Optional OpenAI fallback |
+| `MASTERMIND_MODEL` / `WORKHORSE_MODEL` / `ADVOCATE_MODEL` | Override any agent's model |
+| `MAX_REVISIONS` | Review→revise loops (default `2`) |
+| `LLM_TIMEOUT` | Per-call timeout in seconds (default `75`) |
+| `PORT` | Server port (default `7860`) |
+
+Different agents intentionally use **different models** so the critic is not the same brain that wrote the plan. Defaults:
+
+| Agent | GitHub Models | Hugging Face |
+|---|---|---|
+| Mastermind | `openai/gpt-4o` | `meta-llama/Llama-3.3-70B-Instruct` |
+| Workhorse | `meta/Llama-3.3-70B-Instruct` | `Qwen/Qwen2.5-72B-Instruct` |
+| Devil's Advocate | `mistral-ai/Mistral-large-2411` | `mistralai/Mistral-Nemo-Instruct-2407` |
+
+No vendor SDK is required: `app/llm.py` is a small OpenAI-compatible client with JSON repair, retries and per-agent fallback.
+
+---
+
+## API
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | Health check |
+| `GET /api/config` | Active provider and per-agent models |
+| `GET /api/sample` | Demo event brief |
+| `POST /api/plan` | Run the pipeline synchronously; returns the full `FinalPlan` |
+| `GET /api/plan/stream` | Server-Sent Events feed of agent activity, reviews and the final plan |
+
+Example:
+
+```bash
+curl -X POST http://localhost:7860/api/plan \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "event_type": "Wedding",
+    "event_date": "2026-12-20",
+    "budget": 1500000,
+    "guests": 350,
+    "currency": "INR",
+    "city": "Bengaluru"
+  }'
+```
+
+Interactive API docs: **http://localhost:7860/docs**.
+
+---
+
+## Deployment
+
+### Option 1 — Render (free tier)
+
+1. Push this repo to GitHub.
+2. In Render: **New → Blueprint**, select the repo. `render.yaml` is picked up automatically.
+3. Add `GITHUB_TOKEN` and/or `HF_TOKEN` as secret env vars (or leave empty for offline mode).
+4. Deploy. Health check: `/api/health`.
+
+### Option 2 — Hugging Face Spaces (Docker)
+
+1. Create a new **Space → Docker**.
+2. Push this repo to the Space. The included `Dockerfile` listens on port **7860**, which Spaces expects.
+3. Add `GITHUB_TOKEN` / `HF_TOKEN` under **Settings → Variables and secrets**.
+
+### Option 3 — Any Docker host (Railway, Fly.io, Cloud Run, VPS)
+
+```bash
+docker build -t agent-trio .
+docker run -p 7860:7860 -e GITHUB_TOKEN=github_pat_xxx agent-trio
+```
+
+Cloud Run note: the container respects `$PORT` automatically.
+
+---
+
+## Project structure
+
+```
+app/
+  main.py               FastAPI routes, SSE stream, static hosting
+  config.py             provider detection + per-agent model defaults
+  llm.py                OpenAI-compatible client, JSON extraction, retries
+  models.py             Pydantic schemas (brief, draft, review, checks, stress)
+  rules.py              deterministic planning engine + review logic
+  checks.py             7 deterministic verification checks (Verified badge)
+  stress.py             4 real-world shock scenarios + resilience score
+  prompts/              the exact system prompts used by the three agents
+    mastermind.md
+    workhorse.md
+    advocate.md
+  agents/
+    orchestrator.py     build → review → revise loop
+    mastermind.py
+    workhorse.py
+    advocate.py
+static/                 Three.js frontend (no build step)
+  index.html
+  styles.css
+  app.js                saved plans, replay, what-if diffs, exports
+  scene.js              particle starfield + live agent constellations
+  vendor/three.min.js   Three.js r158, vendored for offline/self-hosted use
+tests/                  21 tests
+Dockerfile              production container
+render.yaml             one-click Render blueprint
+```
+
+---
+
+## Prompts used
+
+The full, unabridged system prompts are versioned in [`app/prompts/`](app/prompts/). Summary:
+
+- **Mastermind** — "You are the planning lead. Do not write the full plan. Break the work into schedule, budget and checklist assignments, and tell the Devil's Advocate where to look for risk."
+- **Workhorse** — "Build the run-of-show, a budget split that sums exactly to the total with ≥5% contingency, and a 14–26 task checklist. If given a previous draft and review issues, fix every issue."
+- **Devil's Advocate** — "You are not here to be nice. Reject the plan if there is any critical or warning issue: over-budget allocations, missing contingency, unrealistic catering per guest, overlapping blocks, late finishes, missing permits/weather/headcount tasks, past dates."
+
+All agents are forced to return strict JSON so the pipeline is machine-checkable; `app/llm.py` repairs fenced/prose-wrapped JSON and retries with lower temperature.
+
+---
+
+## Demo script for judges (60 seconds)
+
+1. Click **Load demo** → a ₹15,00,000 Bengaluru wedding for 350 guests.
+2. Click **Generate my event plan**. Watch the live transcript:
+   - Mastermind derives ₹4,286 per guest and assigns three workstreams.
+   - Workhorse drafts 9 schedule blocks, 12 budget lines, 17 checklist tasks.
+   - Devil's Advocate scores it **42/100** and sends it back: ₹1,50,000 over budget, a dinner/cocktails clash, missing weather + headcount tasks.
+   - Workhorse revises; second review scores **100/100 — approved**.
+3. Open **Budget**: donut chart, per-guest rationale, exact total, 8% reserve.
+4. Open **Resilience**: the plan survives all four shocks → **100/100 resilient**.
+5. Open **What if…?**: cut the budget 20%, re-plan, and see exactly which lines moved.
+6. Open **Checklist**: tick a task, refresh — it persists. Hit **Save plan** and **Replay run**.
+7. **Export Markdown** and paste it into the submission form.
+
+---
+
+## LinkedIn post draft (submission requirement)
+
+> Just shipped **The Agent Trio — AI Event Planner** at PromptWars × Syntax Squad! 🧠🛠️😈
+> One brief in → a checked schedule, budget and checklist out. The Mastermind plans, the Workhorse builds, and the Devil's Advocate sends mistakes back until the plan is actually usable. Built with FastAPI + vanilla JS, runs on GitHub Models / Hugging Face / a zero-key rule engine, and deploys with one Docker command.
+> #PromptWars #SyntaxSquad #Hack2Skill #AI #VibeCoding
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
