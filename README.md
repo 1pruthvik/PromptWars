@@ -38,16 +38,15 @@ The loop runs until the plan is approved (or the revision budget is exhausted, i
 - **Saved plans + instant replay** — keep plans in the browser, reopen them, or replay the agent run with zero API calls
 - **Exports** — Markdown, JSON, print; interactive checklist saved in `localStorage`
 
-### The 3D frontend
+### The CSS + SVG frontend
 
-The UI is built around **Three.js** (vendored locally, no CDN dependency):
+The UI uses **no canvas, no WebGL, and no external runtime libraries**:
 
-- a full-page particle starfield with mouse parallax;
-- two live **agent constellations** — three glowing orbs orbiting a planning core;
+- an animated CSS starfield and luminous gradient background;
+- two live **agent constellations** — three glowing CSS orbs around a planning core, connected by SVG pulse links;
 - agents light up while working, turn green when done, and fire a **red pulse back to Workhorse** when the Devil's Advocate rejects a draft;
-- glassmorphism, bento grids, scroll reveals, animated gradients, and a responsive mobile layout.
-
-If WebGL is unavailable, the app degrades to a CSS gradient background and remains fully functional.
+- glassmorphism, bento grids, scroll reveals, animated gradients, and a responsive mobile layout;
+- content is visible by default, so a JavaScript failure cannot turn the page black.
 
 ---
 
@@ -225,12 +224,10 @@ app/
     mastermind.py
     workhorse.py
     advocate.py
-static/                 Three.js frontend (no build step)
+static/                 vanilla CSS + SVG frontend (no build step)
   index.html
-  styles.css
-  app.js                saved plans, replay, what-if diffs, exports
-  scene.js              particle starfield + live agent constellations
-  vendor/three.min.js   Three.js r158, vendored for offline/self-hosted use
+  styles.css           animated starfield, agent orbs, SVG pulse links
+  app.js               saved plans, replay, what-if diffs, exports
 tests/                  21 tests
 Dockerfile              production container
 render.yaml             one-click Render blueprint
