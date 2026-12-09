@@ -3,245 +3,320 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>The Agent Trio · AI Event Planner</title>
-  <meta name="description" content="Three AI agents plan your event: Mastermind breaks it down, Workhorse builds it, Devil's Advocate stress-tests it." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#f2f1ec" />
+  <title>Agent Trio — Plans that hold up.</title>
+  <meta name="description" content="Three AI agents make the plan, break the plan, and ship a checked schedule, budget and checklist." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%232447ff'/%3E%3Cpath d='M14 44V20h8v24zm13 0V20h8v24zm13 0V20h8v24z' fill='white'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/styles.css" />
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <div class="starfield" aria-hidden="true"></div>
-  <div class="aurora" aria-hidden="true"></div>
+  <a class="skip-link" href="#workspace">Skip to the planner</a>
 
-  <header class="nav" id="nav">
-    <a class="brand" href="#top" aria-label="The Agent Trio home">
-      <span class="brand-mark" aria-hidden="true"><span></span></span>
-      <span class="brand-text">
-        <strong>Agent Trio</strong>
-        <small>AI event planner</small>
-      </span>
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M8 5h11v11" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" /></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4Z" /></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6.1 8a7 7 0 0 1 11.5-1L20 12M4 12l2.4 5a7 7 0 0 0 11.5-1" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" /></symbol>
+      <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7Z" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" /></symbol>
+    </defs>
+  </svg>
+
+  <div class="topline" aria-hidden="true">
+    <div class="ticker-track">
+      <div class="ticker-group">
+        <span>Mastermind plans</span><i>✳</i><span>Workhorse builds</span><i>✳</i><span>Devil’s Advocate objects</span><i>✳</i><span>Code verifies</span><i>✳</i>
+      </div>
+      <div class="ticker-group">
+        <span>Mastermind plans</span><i>✳</i><span>Workhorse builds</span><i>✳</i><span>Devil’s Advocate objects</span><i>✳</i><span>Code verifies</span><i>✳</i>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="nav">
+    <a class="brand" href="#top" aria-label="Agent Trio home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-type">AGENT<br />TRIO</span>
     </a>
-    <div class="nav-actions">
-      <span id="providerBadge" class="pill pill-muted">connecting…</span>
-      <button id="savedBtn" class="btn btn-glass btn-sm" type="button">
-        Saved plans <span id="savedCount" class="count">0</span>
+    <nav class="main-nav" aria-label="Primary navigation">
+      <a href="#process"><span>01</span> Process</a>
+      <a href="#workspace"><span>02</span> Workspace</a>
+      <a href="#output"><span>03</span> Output</a>
+    </nav>
+    <div class="header-actions">
+      <span id="providerBadge" class="status-pill"><span class="status-dot"></span> Connecting…</span>
+      <button id="savedBtn" class="button button-outline button-small" type="button">
+        Saved <span id="savedCount" class="count">0</span>
       </button>
-      <a class="btn btn-glass btn-sm hide-mobile" href="https://hack2skill.com/event/promptwars-x-synatxsquad" target="_blank" rel="noreferrer">Hackathon ↗</a>
     </div>
   </header>
 
   <main id="top">
-    <section class="hero">
-      <div class="hero-copy reveal">
-        <p class="eyebrow"><span class="pulse-dot"></span> PromptWars × Syntax Squad</p>
-        <h1>Your event.<br /><span class="gradient-text">Three minds.</span><br />One verified plan.</h1>
-        <p class="hero-sub">
-          Mastermind breaks it down. Workhorse builds it. Devil's Advocate attacks it.
-          You get a schedule, budget and checklist that survived the argument — verified in code, not just by AI.
-        </p>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker"><span class="signal"></span> PromptWars × Syntax Squad</p>
+        <h1 id="hero-title">
+          <span>Make the plan.</span>
+          <span class="outline-line">Break the plan.</span>
+          <span>Ship the plan.</span>
+        </h1>
+        <p class="hero-lede">Mastermind structures it. Workhorse builds it. Devil’s Advocate tries to break it. What survives is ready for the real world.</p>
         <div class="hero-actions">
-          <button id="startBtn" class="btn btn-primary" type="button">Plan my event <span aria-hidden="true">→</span></button>
-          <button id="demoRunBtn" class="btn btn-glass" type="button">▶ Watch a live run</button>
+          <button id="startBtn" class="button button-primary" type="button">
+            Plan my event <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </button>
+          <button id="demoRunBtn" class="button button-text" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg> Watch a live run
+          </button>
         </div>
-        <div class="hero-stats">
-          <div><strong>3</strong><span>specialised agents</span></div>
-          <div><strong>7</strong><span>code checks</span></div>
-          <div><strong>4</strong><span>stress scenarios</span></div>
+        <div class="hero-metrics" aria-label="Product facts">
+          <div><strong>03</strong><span>Specialised agents</span></div>
+          <div><strong>07</strong><span>Deterministic checks</span></div>
+          <div><strong>04</strong><span>Stress scenarios</span></div>
         </div>
       </div>
 
-      <div class="hero-visual reveal">
-        <div class="visual-frame">
-          <div class="constellation" role="img" aria-label="Mastermind, Workhorse and Devil's Advocate connected around a verified plan">
-            <svg class="constellation-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path class="link link-mw" d="M25 28 Q50 8 75 28" />
-              <path class="link link-wa" d="M75 28 Q88 58 50 82" />
-              <path class="link link-aw" d="M50 82 Q12 58 25 28" />
-            </svg>
-            <div class="core-orb"><span>PLAN</span></div>
-            <div class="agent-orb orb-mastermind" data-agent="mastermind">
-              <span class="orb-icon">🧠</span><span class="orb-label">Mastermind</span>
-            </div>
-            <div class="agent-orb orb-workhorse" data-agent="workhorse">
-              <span class="orb-icon">🛠️</span><span class="orb-label">Workhorse</span>
-            </div>
-            <div class="agent-orb orb-advocate" data-agent="advocate">
-              <span class="orb-icon">😈</span><span class="orb-label">Devil's Advocate</span>
-            </div>
-          </div>
-          <div class="visual-top"><span class="live-chip">● LIVE CONSTELLATION</span><span>CSS + SVG · no canvas</span></div>
-          <div class="visual-legend">
-            <span><i class="dot dot-purple"></i>Mastermind</span>
-            <span><i class="dot dot-cyan"></i>Workhorse</span>
-            <span><i class="dot dot-rose"></i>Devil's Advocate</span>
-          </div>
+      <aside class="hero-proof" aria-label="Example of the agent review loop">
+        <div class="proof-top"><span>THE REVIEW LOOP</span><span>REAL OUTPUT / 02 DRAFTS</span></div>
+        <div class="proof-event">
+          <small>SAMPLE EVENT</small>
+          <strong>Aarav &amp; Diya’s Wedding</strong>
+          <span>350 guests · Bengaluru · ₹15,00,000</span>
         </div>
+        <div class="proof-draft is-rejected">
+          <div class="draft-head">
+            <span class="draft-number">01</span>
+            <div><small>WORKHORSE DRAFT</small><strong>42 / 100</strong></div>
+            <span class="stamp">Sent back</span>
+          </div>
+          <ul class="proof-issues">
+            <li><span>01</span> Budget exceeds the brief</li>
+            <li><span>02</span> Dinner overlaps cocktails</li>
+          </ul>
+        </div>
+        <div class="revision-arrow" aria-hidden="true"><span>WORKHORSE REVISES</span><i></i></div>
+        <div class="proof-draft is-approved">
+          <div class="draft-head">
+            <span class="draft-number">02</span>
+            <div><small>REVISED DRAFT</small><strong>100 / 100</strong></div>
+            <span class="stamp">Approved</span>
+          </div>
+          <p class="approval-note">Every issue resolved. The plan earns its checkmark.</p>
+        </div>
+        <div class="proof-result">
+          <div><small>SCHEDULE</small><strong>9 blocks</strong></div>
+          <div><small>BUDGET</small><strong>11 lines</strong></div>
+          <div><small>CHECKLIST</small><strong>20 tasks</strong></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="process" id="process" aria-labelledby="process-title">
+      <header class="section-heading section-heading-dark">
+        <p class="section-index">00 / THE METHOD</p>
+        <h2 id="process-title">Three roles.<br />One accountable answer.</h2>
+        <p>No single model marks its own homework. Each handoff is explicit, each objection is visible, and the final plan is checked in code.</p>
+      </header>
+      <div class="process-grid">
+        <article>
+          <div class="process-meta"><span>01 / M</span><span>DECOMPOSE</span></div>
+          <h3>Mastermind</h3>
+          <p>Reads the brief, derives the per-guest reality, and assigns schedule, budget and checklist workstreams.</p>
+          <span class="process-arrow" aria-hidden="true">↘</span>
+        </article>
+        <article>
+          <div class="process-meta"><span>02 / W</span><span>BUILD</span></div>
+          <h3>Workhorse</h3>
+          <p>Builds the run-of-show, exact budget split and practical checklist — then repairs every accepted objection.</p>
+          <span class="process-arrow" aria-hidden="true">↘</span>
+        </article>
+        <article>
+          <div class="process-meta"><span>03 / D</span><span>CHALLENGE</span></div>
+          <h3>Devil’s Advocate</h3>
+          <p>Hunts for overrun, timing clashes, missing tasks and wishful thinking. It sends weak drafts back.</p>
+          <span class="process-arrow" aria-hidden="true">↗</span>
+        </article>
       </div>
     </section>
 
-    <section class="workspace" id="workspace">
-      <form id="planForm" class="card brief-card reveal">
-        <div class="card-head">
-          <div>
-            <p class="step">01 · EVENT BRIEF</p>
-            <h2>Tell the trio</h2>
+    <section class="workspace" id="workspace" aria-labelledby="workspace-title">
+      <header class="section-heading">
+        <p class="section-index">01 / YOUR BRIEF</p>
+        <h2 id="workspace-title">Give us the<br />non-negotiables.</h2>
+        <p>Four required inputs. Three agents. A plan you can actually hand to a venue, a vendor, or your future self.</p>
+      </header>
+
+      <div class="workspace-grid">
+        <form id="planForm" class="brief-panel">
+          <div class="panel-head">
+            <div><span class="micro-label">DOCUMENT / 001</span><h3>Event brief</h3></div>
+            <button type="button" id="demoBtn" class="text-button">Load demo ↗</button>
           </div>
-          <button type="button" id="demoBtn" class="btn btn-ghost btn-sm">Load demo</button>
-        </div>
 
-        <label class="field">
-          <span>Event name <em>optional</em></span>
-          <input id="event_name" name="event_name" type="text" maxlength="80" placeholder="e.g. Aarav & Diya's Wedding" />
-        </label>
-
-        <div class="field-row two">
-          <label class="field">
-            <span>Event type</span>
-            <select id="event_type" name="event_type">
-              <option>Wedding</option>
-              <option>Engagement</option>
-              <option>Birthday Party</option>
-              <option>Baby Shower</option>
-              <option>Corporate Event</option>
-              <option>Conference</option>
-              <option>Private Party</option>
-              <option>Other</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Event date</span>
-            <input id="event_date" name="event_date" type="date" required />
-          </label>
-        </div>
-
-        <div class="field-row three">
-          <label class="field">
-            <span>Guests</span>
-            <input id="guests" name="guests" type="number" min="1" max="100000" value="200" required />
-          </label>
-          <label class="field">
-            <span>Budget</span>
-            <input id="budget" name="budget" type="number" min="1" step="1000" value="500000" required />
-          </label>
-          <label class="field">
-            <span>Currency</span>
-            <select id="currency" name="currency">
-              <option>INR</option><option>USD</option><option>EUR</option><option>GBP</option>
-              <option>AED</option><option>SGD</option><option>AUD</option><option>CAD</option><option>JPY</option>
-            </select>
-          </label>
-        </div>
-
-        <label class="field">
-          <span>City <em>optional</em></span>
-          <input id="city" name="city" type="text" maxlength="80" placeholder="e.g. Bengaluru" />
-        </label>
-
-        <label class="field">
-          <span>Notes <em>optional</em></span>
-          <textarea id="notes" name="notes" rows="3" maxlength="600" placeholder="Outdoor lawn, vegetarian menu, kids attending, must-have rituals…"></textarea>
-        </label>
-
-        <button id="runBtn" class="btn btn-primary btn-run" type="submit">
-          <span class="btn-label">Generate my event plan</span>
-          <span class="btn-spinner" hidden></span>
-        </button>
-        <p class="form-hint" id="engineHint">Runs on the built-in engine when no API key is configured.</p>
-      </form>
-
-      <section class="card room-card reveal">
-        <div class="card-head">
-          <div>
-            <p class="step">02 · AGENT ROOM</p>
-            <h2>Watch them argue</h2>
-          </div>
-          <span class="live-dot" id="liveDot" hidden>LIVE</span>
-        </div>
-
-        <div class="room-visual">
-          <div class="constellation constellation-compact" aria-hidden="true">
-            <svg class="constellation-links" viewBox="0 0 100 100" preserveAspectRatio="none">
-              <path class="link link-mw" d="M25 28 Q50 8 75 28" />
-              <path class="link link-wa" d="M75 28 Q88 58 50 82" />
-              <path class="link link-aw" d="M50 82 Q12 58 25 28" />
-            </svg>
-            <div class="core-orb"><span>PLAN</span></div>
-            <div class="agent-orb orb-mastermind" data-agent="mastermind"><span class="orb-icon">🧠</span></div>
-            <div class="agent-orb orb-workhorse" data-agent="workhorse"><span class="orb-icon">🛠️</span></div>
-            <div class="agent-orb orb-advocate" data-agent="advocate"><span class="orb-icon">😈</span></div>
-          </div>
-          <div class="room-caption">Pulses show work moving between agents · red means sent back</div>
-        </div>
-
-        <div class="agent-list">
-          <article class="agent" id="agent-mastermind">
-            <div class="agent-icon">🧠</div>
-            <div class="agent-body">
-              <div class="agent-title">Mastermind <span class="agent-status">idle</span></div>
-              <p>Breaks the brief into steps and assigns the work.</p>
-              <code class="agent-model">—</code>
+          <div class="form-section">
+            <p class="form-section-title"><span>A</span> The basics</p>
+            <label class="field field-full">
+              <span>Event name <em>Optional</em></span>
+              <input id="event_name" name="event_name" type="text" maxlength="80" placeholder="Aarav & Diya’s Wedding" />
+            </label>
+            <div class="field-grid field-grid-two">
+              <label class="field">
+                <span>Event type</span>
+                <select id="event_type" name="event_type">
+                  <option>Wedding</option>
+                  <option>Engagement</option>
+                  <option>Birthday Party</option>
+                  <option>Baby Shower</option>
+                  <option>Corporate Event</option>
+                  <option>Conference</option>
+                  <option>Private Party</option>
+                  <option>Other</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Event date</span>
+                <input id="event_date" name="event_date" type="date" required />
+              </label>
             </div>
-          </article>
-          <article class="agent" id="agent-workhorse">
-            <div class="agent-icon">🛠️</div>
-            <div class="agent-body">
-              <div class="agent-title">Workhorse <span class="agent-status">idle</span></div>
-              <p>Builds the schedule, budget split and checklist.</p>
-              <code class="agent-model">—</code>
-            </div>
-          </article>
-          <article class="agent" id="agent-advocate">
-            <div class="agent-icon">😈</div>
-            <div class="agent-body">
-              <div class="agent-title">Devil's Advocate <span class="agent-status">idle</span></div>
-              <p>Hunts for mistakes and sends work back to be fixed.</p>
-              <code class="agent-model">—</code>
-            </div>
-          </article>
-        </div>
-
-        <div class="feed-wrap">
-          <div class="feed-head">Live transcript</div>
-          <div id="feed" class="feed" aria-live="polite">
-            <p class="feed-empty">Your agents are waiting for a brief.</p>
           </div>
-        </div>
-      </section>
+
+          <div class="form-section">
+            <p class="form-section-title"><span>B</span> The numbers</p>
+            <div class="field-grid field-grid-three">
+              <label class="field">
+                <span>Guests</span>
+                <input id="guests" name="guests" type="number" min="1" max="100000" value="200" required />
+              </label>
+              <label class="field">
+                <span>Budget</span>
+                <input id="budget" name="budget" type="number" min="1" step="1000" value="500000" required />
+              </label>
+              <label class="field">
+                <span>Currency</span>
+                <select id="currency" name="currency">
+                  <option>INR</option><option>USD</option><option>EUR</option><option>GBP</option>
+                  <option>AED</option><option>SGD</option><option>AUD</option><option>CAD</option><option>JPY</option>
+                </select>
+              </label>
+            </div>
+            <label class="field field-full">
+              <span>City <em>Optional</em></span>
+              <input id="city" name="city" type="text" maxlength="80" placeholder="Bengaluru" />
+            </label>
+          </div>
+
+          <div class="form-section">
+            <p class="form-section-title"><span>C</span> The context</p>
+            <label class="field field-full">
+              <span>Notes <em>Optional</em></span>
+              <textarea id="notes" name="notes" rows="3" maxlength="600" placeholder="Outdoor lawn, vegetarian menu, grandparents near the stage…"></textarea>
+            </label>
+          </div>
+
+          <button id="runBtn" class="button button-primary run-button" type="submit">
+            <span class="btn-label">Generate my event plan</span>
+            <span class="btn-spinner" hidden></span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </button>
+          <p class="form-hint" id="engineHint">Runs on the built-in engine when no API key is configured.</p>
+        </form>
+
+        <section class="agent-room" aria-labelledby="room-title">
+          <div class="room-head">
+            <div><span class="micro-label">DOCUMENT / 002</span><h3 id="room-title">The argument</h3></div>
+            <span class="live-dot" id="liveDot" hidden><i></i> LIVE</span>
+          </div>
+
+          <div class="pipeline" aria-label="Agent pipeline">
+            <article class="pipeline-step" data-agent="mastermind">
+              <span class="pipeline-number">01</span><span class="pipeline-letter">M</span>
+              <div><strong>Mastermind</strong><small>Decompose</small></div>
+            </article>
+            <span class="pipeline-arrow" aria-hidden="true">→</span>
+            <article class="pipeline-step" data-agent="workhorse">
+              <span class="pipeline-number">02</span><span class="pipeline-letter">W</span>
+              <div><strong>Workhorse</strong><small>Build + revise</small></div>
+            </article>
+            <span class="pipeline-arrow" aria-hidden="true">→</span>
+            <article class="pipeline-step" data-agent="advocate">
+              <span class="pipeline-number">03</span><span class="pipeline-letter">D</span>
+              <div><strong>Advocate</strong><small>Challenge</small></div>
+            </article>
+          </div>
+          <p class="flow-note" id="flowNote">Awaiting a brief. The first draft will be challenged.</p>
+
+          <div class="agent-list">
+            <article class="agent" id="agent-mastermind">
+              <span class="agent-monogram">M</span>
+              <div class="agent-body">
+                <div class="agent-title">Mastermind <span class="agent-status">idle</span></div>
+                <p>Breaks the brief into steps and assigns the work.</p>
+                <code class="agent-model">—</code>
+              </div>
+            </article>
+            <article class="agent" id="agent-workhorse">
+              <span class="agent-monogram">W</span>
+              <div class="agent-body">
+                <div class="agent-title">Workhorse <span class="agent-status">idle</span></div>
+                <p>Builds the schedule, budget split and checklist.</p>
+                <code class="agent-model">—</code>
+              </div>
+            </article>
+            <article class="agent" id="agent-advocate">
+              <span class="agent-monogram">D</span>
+              <div class="agent-body">
+                <div class="agent-title">Devil’s Advocate <span class="agent-status">idle</span></div>
+                <p>Finds mistakes and sends work back to be fixed.</p>
+                <code class="agent-model">—</code>
+              </div>
+            </article>
+          </div>
+
+          <div class="feed-wrap">
+            <div class="feed-head"><span>Live transcript</span><span>SSE / REAL TIME</span></div>
+            <div id="feed" class="feed" aria-live="polite">
+              <p class="feed-empty">Your agents are waiting for a brief.</p>
+            </div>
+          </div>
+        </section>
+      </div>
     </section>
 
     <section id="results" class="results" hidden>
-      <div class="card result-hero reveal">
+      <header class="results-header">
         <div class="result-copy">
-          <p class="eyebrow" id="resultEyebrow">YOUR PLAN</p>
+          <p class="section-index" id="resultEyebrow">YOUR PLAN</p>
           <h2 id="resultTitle">Event plan</h2>
           <p id="resultMeta" class="result-meta"></p>
           <div id="resultBadges" class="badge-row"></div>
         </div>
-        <div class="score-ring" id="scoreRing">
+        <div class="score-block" id="scoreRing">
           <span id="scoreValue">0</span>
-          <small>READINESS</small>
+          <small>READINESS / 100</small>
         </div>
-      </div>
+      </header>
 
-      <div class="action-bar reveal">
-        <button class="btn btn-glass btn-sm" id="savePlanBtn" type="button">★ Save plan</button>
-        <button class="btn btn-glass btn-sm" id="replayBtn" type="button">↻ Replay run</button>
+      <div class="action-bar">
+        <button class="button button-outline button-small" id="savePlanBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg> Save plan</button>
+        <button class="button button-outline button-small" id="replayBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg> Replay run</button>
         <span class="action-spacer"></span>
-        <button class="btn btn-glass btn-sm" id="exportMd" type="button">Export Markdown</button>
-        <button class="btn btn-glass btn-sm" id="exportJson" type="button">JSON</button>
-        <button class="btn btn-glass btn-sm" id="printBtn" type="button">Print</button>
+        <button class="button button-outline button-small" id="exportMd" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Markdown</button>
+        <button class="button button-outline button-small" id="exportJson" type="button">JSON</button>
+        <button class="button button-outline button-small" id="printBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg> Print</button>
       </div>
 
-      <div class="card results-card reveal">
-        <div class="tabs" role="tablist">
-          <button class="tab active" data-tab="overview" type="button">Overview</button>
-          <button class="tab" data-tab="schedule" type="button">Schedule</button>
-          <button class="tab" data-tab="budget" type="button">Budget</button>
-          <button class="tab" data-tab="checklist" type="button">Checklist</button>
-          <button class="tab" data-tab="resilience" type="button">Resilience</button>
-          <button class="tab" data-tab="whatif" type="button">What if…?</button>
+      <div class="results-shell" id="output">
+        <div class="tabs" role="tablist" aria-label="Plan sections">
+          <button class="tab active" data-tab="overview" type="button"><span>01</span> Overview</button>
+          <button class="tab" data-tab="schedule" type="button"><span>02</span> Schedule</button>
+          <button class="tab" data-tab="budget" type="button"><span>03</span> Budget</button>
+          <button class="tab" data-tab="checklist" type="button"><span>04</span> Checklist</button>
+          <button class="tab" data-tab="resilience" type="button"><span>05</span> Resilience</button>
+          <button class="tab" data-tab="whatif" type="button"><span>06</span> What if?</button>
         </div>
-
         <div id="tab-overview" class="tab-panel active"></div>
         <div id="tab-schedule" class="tab-panel"></div>
         <div id="tab-budget" class="tab-panel"></div>
@@ -253,21 +328,26 @@
   </main>
 
   <footer>
-    <span>Built for <strong>PromptWars × Syntax Squad</strong> · Solo vibe-coding sprint</span>
-    <span id="footerEngine">rule engine</span>
+    <div class="footer-top">
+      <p>One brief in.<br />A plan that holds up.</p>
+      <a class="button button-acid" href="#workspace">Start planning <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+    </div>
+    <div class="footer-word" aria-hidden="true">AGENT TRIO</div>
+    <div class="footer-bottom">
+      <span>PromptWars × Syntax Squad · The Agent Trio</span>
+      <span id="footerEngine">rule engine</span>
+      <a href="https://hack2skill.com/event/promptwars-x-synatxsquad" target="_blank" rel="noreferrer">Hackathon ↗</a>
+    </div>
   </footer>
 
   <dialog id="savedDialog" class="dialog">
     <div class="dialog-head">
-      <div>
-        <p class="step">YOUR LIBRARY</p>
-        <h2>Saved plans</h2>
-      </div>
-      <button id="closeSaved" class="btn btn-ghost btn-sm" type="button" aria-label="Close">✕</button>
+      <div><p class="section-index">YOUR LIBRARY</p><h2>Saved plans</h2></div>
+      <button id="closeSaved" class="icon-button" type="button" aria-label="Close saved plans"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </div>
     <div id="savedList" class="saved-list"></div>
   </dialog>
 
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>
