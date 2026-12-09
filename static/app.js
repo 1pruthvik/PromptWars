@@ -339,18 +339,40 @@ function renderResults(plan) {
     req.city,
   ].filter(Boolean).join(" · ");
 
+  const tiered = (classes, label) =>
+    `<span class="pill ${classes}">${label}<span class="pill-tier" title="Badge tier 2">×2</span></span>`;
+
   const verifiedBadge = plan.verified
-    ? '<span class="pill pill-ok">✓ Code verified</span>'
+    ? tiered("pill-ok", "✓ Code verified")
     : plan.approved
-      ? '<span class="pill pill-warn">Approved · verification pending</span>'
-      : '<span class="pill pill-bad">⚠ Needs work</span>';
+      ? tiered("pill-warn", "Approved · verification pending")
+      : tiered("pill-bad", "⚠ Needs work");
+
+  const checksById = Object.fromEntries((plan.checks || []).map((check) => [check.id, check]));
+  const passedChecks = (plan.checks || []).filter((check) => check.passed).length;
+  const statusBadge = (id, passLabel, failLabel) => {
+    const check = checksById[id];
+    if (!check) return "";
+    return `<span class="pill ${check.passed ? "pill-ok" : "pill-bad"}">${check.passed ? "✓" : "⚠"} ${check.passed ? passLabel : failLabel}</span>`;
+  };
+  const scenarios = plan.stress?.scenarios || [];
+  const survived = scenarios.filter((scenario) => scenario.passed).length;
 
   $("#resultBadges").innerHTML = [
     verifiedBadge,
-    `<span class="pill pill-info">${escapeHtml(plan.provider)} · ${escapeHtml(plan.engine)}</span>`,
-    `<span class="pill">${plan.drafts.length} draft${plan.drafts.length > 1 ? "s" : ""}</span>`,
-    `<span class="pill">${final.checklist.length} tasks</span>`,
-    plan.stress ? `<span class="pill">${plan.stress.resilience}% resilient</span>` : "",
+    tiered("pill-info", `${escapeHtml(plan.provider)} · ${escapeHtml(plan.engine)}`),
+    tiered("", `${plan.drafts.length} draft${plan.drafts.length > 1 ? "s" : ""}`),
+    tiered("", `${final.checklist.length} tasks`),
+    plan.stress ? tiered("", `${plan.stress.resilience}% resilient`) : "",
+    statusBadge("budget_total", "Budget balanced", "Budget needs work"),
+    statusBadge("schedule", "Clash-free schedule", "Schedule needs work"),
+    statusBadge("checklist", "Essentials covered", "Checklist needs work"),
+    plan.checks?.length
+      ? `<span class="pill pill-info">${passedChecks}/${plan.checks.length} code checks</span>`
+      : "",
+    scenarios.length
+      ? `<span class="pill ${survived === scenarios.length ? "pill-ok" : "pill-warn"}">${survived}/${scenarios.length} shocks survived</span>`
+      : "",
   ].join("");
 
   const ring = $("#scoreRing");

@@ -253,6 +253,11 @@ img, svg { display: block; }
 .pill-warn { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); }
 .pill-bad { background: var(--red-soft); color: var(--red); border-color: var(--red); }
 .pill-info { background: var(--surface-blue); color: var(--blue); border-color: var(--blue); }
+.pill-tier { display: inline-flex; align-items: center; min-height: 16px; margin-left: 8px; padding: 0 5px; background: var(--ink); color: white; font-size: 8px; line-height: 1; letter-spacing: 0; }
+.pill-ok .pill-tier { background: var(--green); }
+.pill-warn .pill-tier { background: var(--amber); }
+.pill-bad .pill-tier { background: var(--red); }
+.pill-info .pill-tier { background: var(--blue); }
 .score-block { flex: 0 0 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--acid); border: var(--border); }
 .score-block.is-low { background: #ffd9d0; }
 .score-block > span { font-family: var(--display); font-size: 76px; line-height: .9; letter-spacing: -.09em; }
