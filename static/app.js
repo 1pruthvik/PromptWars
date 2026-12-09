@@ -718,7 +718,7 @@ function renderSavedList() {
     return `<div class="saved-item">
       <div class="saved-meta">
         <strong>${escapeHtml(entry.title)}</strong>
-        <small>${escapeHtml(formatDate(req.event_date))} · ${req.guests} guests · ${escapeHtml(formatMoney(req.budget, req.currency))} · score ${entry.plan.final_score}</small>
+        <small>${escapeHtml(formatDate(req.event_date))} · ${escapeHtml(req.guests)} guests · ${escapeHtml(formatMoney(req.budget, req.currency))} · score ${escapeHtml(entry.plan.final_score)}</small>
       </div>
       <div class="saved-actions">
         <button class="button button-outline button-small" data-open="${escapeHtml(entry.id)}" type="button">Open</button>
@@ -846,6 +846,21 @@ async function loadDemo(autoRun = false) {
   }
 }
 
+function activateTab(tab, moveFocus = false) {
+  $$(".tab").forEach((candidate) => {
+    const active = candidate === tab;
+    candidate.classList.toggle("active", active);
+    candidate.setAttribute("aria-selected", String(active));
+    candidate.tabIndex = active ? 0 : -1;
+  });
+  $$(".tab-panel").forEach((panel) => {
+    const active = panel.id === `tab-${tab.dataset.tab}`;
+    panel.classList.toggle("active", active);
+    panel.setAttribute("aria-hidden", String(!active));
+  });
+  if (moveFocus) tab.focus();
+}
+
 /* ----------------------------- init ----------------------------- */
 
 function init() {
@@ -890,9 +905,19 @@ function init() {
   $("#replayBtn").addEventListener("click", replayRun);
 
   $$(".tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      $$(".tab").forEach((t) => t.classList.toggle("active", t === tab));
-      $$(".tab-panel").forEach((panel) => panel.classList.toggle("active", panel.id === `tab-${tab.dataset.tab}`));
+    tab.addEventListener("click", () => activateTab(tab));
+    tab.addEventListener("keydown", (event) => {
+      const tabs = $$(".tab");
+      const current = tabs.indexOf(tab);
+      let next = null;
+      if (event.key === "ArrowRight") next = (current + 1) % tabs.length;
+      if (event.key === "ArrowLeft") next = (current - 1 + tabs.length) % tabs.length;
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = tabs.length - 1;
+      if (next !== null) {
+        event.preventDefault();
+        activateTab(tabs[next], true);
+      }
     });
   });
 
