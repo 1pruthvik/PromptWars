@@ -388,6 +388,93 @@ function renderResults(plan) {
   $("#results").hidden = false;
 }
 
+function renderBadgeCase(plan) {
+  const req = plan.request;
+  const final = plan.final;
+  const checks = plan.checks || [];
+  const checksById = Object.fromEntries(checks.map((check) => [check.id, check]));
+  const passedChecks = checks.filter((check) => check.passed).length;
+  const scenarios = plan.stress?.scenarios || [];
+  const survived = scenarios.filter((scenario) => scenario.passed).length;
+
+  const badge = ({ icon, title, detail, earned = true, tier = 1 }) => `
+    <article class="achievement ${earned ? "is-earned" : "is-locked"}">
+      ${tier > 1 ? `<span class="achievement-tier" role="img" aria-label="Tier ${tier}">×${tier}</span>` : ""}
+      <div class="achievement-medal"><svg class="icon" aria-hidden="true"><use href="#i-badge-${icon}"></use></svg></div>
+      <strong>${title}</strong>
+      <small>${detail}</small>
+    </article>`;
+
+  const badges = [
+    badge({
+      icon: "verified",
+      title: "Code verified",
+      detail: plan.verified ? "All checks + reviewer approval" : "Verification still open",
+      earned: plan.verified,
+      tier: 2,
+    }),
+    badge({
+      icon: "engine",
+      title: "Agent engine",
+      detail: `${escapeHtml(plan.provider)} · ${escapeHtml(plan.engine)}`,
+      tier: 2,
+    }),
+    badge({
+      icon: "drafts",
+      title: "Revision loop",
+      detail: `${plan.drafts.length} draft${plan.drafts.length === 1 ? "" : "s"} reviewed`,
+      earned: plan.drafts.length > 0,
+      tier: 2,
+    }),
+    badge({
+      icon: "tasks",
+      title: "Task force",
+      detail: `${final.checklist.length} actionable tasks`,
+      earned: final.checklist.length > 0,
+      tier: 2,
+    }),
+    badge({
+      icon: "resilience",
+      title: "Resilience",
+      detail: plan.stress ? `${plan.stress.resilience}/100 readiness score` : "No stress run",
+      earned: Boolean(plan.stress && plan.stress.resilience >= 75),
+      tier: 2,
+    }),
+    badge({
+      icon: "budget",
+      title: "Budget balanced",
+      detail: checksById.budget_total?.passed ? formatMoney(final.allocated, req.currency) : "Needs adjustment",
+      earned: Boolean(checksById.budget_total?.passed),
+    }),
+    badge({
+      icon: "schedule",
+      title: "Clash-free schedule",
+      detail: checksById.schedule?.passed ? `${final.schedule.length} timed blocks` : "Timing needs work",
+      earned: Boolean(checksById.schedule?.passed),
+    }),
+    badge({
+      icon: "essentials",
+      title: "Essentials covered",
+      detail: checksById.checklist?.passed ? "Critical tasks included" : "Tasks are missing",
+      earned: Boolean(checksById.checklist?.passed),
+    }),
+    badge({
+      icon: "code",
+      title: "Check suite",
+      detail: `${passedChecks}/${checks.length} checks passing`,
+      earned: checks.length > 0 && passedChecks === checks.length,
+    }),
+    badge({
+      icon: "stress",
+      title: "Shock proof",
+      detail: scenarios.length ? `${survived}/${scenarios.length} scenarios survived` : "No scenarios run",
+      earned: scenarios.length > 0 && survived === scenarios.length,
+    }),
+  ];
+
+  return `<div class="badge-case" aria-label="Plan achievement badges">${badges.join("")}</div>`;
+}
+
 function renderOverview(plan) {
   const req = plan.request;
   const final = plan.final;
@@ -437,6 +524,8 @@ function renderOverview(plan) {
     <div class="stat-grid">${stats.map(([label, value, sub]) =>
       `<div class="stat"><div class="label">${escapeHtml(label)}</div><div class="value">${escapeHtml(value)}</div><div class="sub">${escapeHtml(sub)}</div></div>`
     ).join("")}</div>
+    <h3 class="section-title">Achievement badges · earned from this plan</h3>
+    ${renderBadgeCase(plan)}
     <h3 class="section-title">Code verification · earned, not claimed</h3>
     <div class="check-grid">${checks}</div>
     <h3 class="section-title">Agent review history</h3>
