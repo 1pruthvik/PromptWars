@@ -4,15 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>The Agent Trio · AI Event Planner</title>
-  <meta name="description" content="Three AI agents plan your event in 3D: Mastermind breaks it down, Workhorse builds it, Devil's Advocate stress-tests it." />
+  <meta name="description" content="Three AI agents plan your event: Mastermind breaks it down, Workhorse builds it, Devil's Advocate stress-tests it." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/styles.css" />
-  <script src="/vendor/three.min.js" defer></script>
-  <script src="/scene.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <canvas id="bg3d" aria-hidden="true"></canvas>
+  <div class="starfield" aria-hidden="true"></div>
   <div class="aurora" aria-hidden="true"></div>
 
   <header class="nav" id="nav">
@@ -54,8 +52,24 @@
 
       <div class="hero-visual reveal">
         <div class="visual-frame">
-          <canvas id="agent3d" aria-label="Three AI agent orbs orbiting a planning core"></canvas>
-          <div class="visual-top"><span class="live-chip">● LIVE CONSTELLATION</span><span>move to look</span></div>
+          <div class="constellation" role="img" aria-label="Mastermind, Workhorse and Devil's Advocate connected around a verified plan">
+            <svg class="constellation-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="link link-mw" d="M25 28 Q50 8 75 28" />
+              <path class="link link-wa" d="M75 28 Q88 58 50 82" />
+              <path class="link link-aw" d="M50 82 Q12 58 25 28" />
+            </svg>
+            <div class="core-orb"><span>PLAN</span></div>
+            <div class="agent-orb orb-mastermind" data-agent="mastermind">
+              <span class="orb-icon">🧠</span><span class="orb-label">Mastermind</span>
+            </div>
+            <div class="agent-orb orb-workhorse" data-agent="workhorse">
+              <span class="orb-icon">🛠️</span><span class="orb-label">Workhorse</span>
+            </div>
+            <div class="agent-orb orb-advocate" data-agent="advocate">
+              <span class="orb-icon">😈</span><span class="orb-label">Devil's Advocate</span>
+            </div>
+          </div>
+          <div class="visual-top"><span class="live-chip">● LIVE CONSTELLATION</span><span>CSS + SVG · no canvas</span></div>
           <div class="visual-legend">
             <span><i class="dot dot-purple"></i>Mastermind</span>
             <span><i class="dot dot-cyan"></i>Workhorse</span>
@@ -145,7 +159,17 @@
         </div>
 
         <div class="room-visual">
-          <canvas id="room3d" aria-hidden="true"></canvas>
+          <div class="constellation constellation-compact" aria-hidden="true">
+            <svg class="constellation-links" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path class="link link-mw" d="M25 28 Q50 8 75 28" />
+              <path class="link link-wa" d="M75 28 Q88 58 50 82" />
+              <path class="link link-aw" d="M50 82 Q12 58 25 28" />
+            </svg>
+            <div class="core-orb"><span>PLAN</span></div>
+            <div class="agent-orb orb-mastermind" data-agent="mastermind"><span class="orb-icon">🧠</span></div>
+            <div class="agent-orb orb-workhorse" data-agent="workhorse"><span class="orb-icon">🛠️</span></div>
+            <div class="agent-orb orb-advocate" data-agent="advocate"><span class="orb-icon">😈</span></div>
+          </div>
           <div class="room-caption">Pulses show work moving between agents · red means sent back</div>
         </div>
 

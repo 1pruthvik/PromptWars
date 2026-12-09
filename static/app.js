@@ -1,4 +1,4 @@
-/* The Agent Trio — frontend controller (3D edition) */
+/* The Agent Trio — frontend controller (CSS + SVG edition) */
 "use strict";
 
 const state = {
@@ -67,8 +67,34 @@ function toast(message) {
   toast._timer = setTimeout(() => { el.hidden = true; }, 5200);
 }
 
-function scene() {
-  return window.AgentTrio3D || null;
+const LINK_MAP = {
+  "mastermind-workhorse": "mw",
+  "workhorse-advocate": "wa",
+  "advocate-workhorse": "aw",
+};
+
+function setVisualAgent(agent, mode) {
+  $$(`.constellation [data-agent="${agent}"]`).forEach((orb) => {
+    orb.classList.remove("active", "done", "revise");
+    if (mode) orb.classList.add(mode);
+  });
+}
+
+function pulseVisual(from, to, kind = "forward") {
+  const linkId = LINK_MAP[`${from}-${to}`] || LINK_MAP[`${to}-${from}`];
+  if (!linkId) return;
+  const className = kind === "revise" ? "pulse-bad" : kind === "approve" ? "pulse-good" : "pulse-forward";
+  $$(`.constellation .link-${linkId}`).forEach((link) => {
+    link.classList.remove("pulse-forward", "pulse-bad", "pulse-good");
+    void link.getBoundingClientRect();
+    link.classList.add(className);
+    setTimeout(() => link.classList.remove(className), 1100);
+  });
+}
+
+function resetVisual() {
+  $$(".constellation [data-agent]").forEach((orb) => orb.classList.remove("active", "done", "revise"));
+  $$(".constellation .link").forEach((link) => link.classList.remove("pulse-forward", "pulse-bad", "pulse-good"));
 }
 
 /* ----------------------------- provider ----------------------------- */
@@ -119,7 +145,7 @@ function setAgentState(agent, mode, label) {
   if (mode) el.classList.add(mode);
   const status = el.querySelector(".agent-status");
   status.textContent = label || (mode === "active" ? "working" : mode === "done" ? "done" : mode === "revise" ? "revise" : "idle");
-  if (scene()) scene().setAgent(agent, mode || "idle");
+  setVisualAgent(agent, mode);
 }
 
 function feedLine(agent, text, extraClass = "") {
@@ -153,7 +179,7 @@ function resetRun() {
   if (state.es) { state.es.close(); state.es = null; }
   $("#feed").innerHTML = '<p class="feed-empty">Agents are on it…</p>';
   Object.keys(AGENT_NAMES).forEach((agent) => setAgentState(agent, null, "idle"));
-  if (scene()) scene().reset();
+  resetVisual();
   $("#results").hidden = true;
   state.final = null;
   state.previousFinal = null;
@@ -225,8 +251,8 @@ function handleEvent(evt, replay = false) {
       feedLine(null, `Run started on ${evt.data?.provider || "engine"} (${evt.data?.engine || "rules"}).`);
       break;
     case "agent_start":
-      if (NEXT_AGENT[evt.agent] && scene()) {
-        scene().pulse(NEXT_AGENT[evt.agent], evt.agent, 0xa78bfa);
+      if (NEXT_AGENT[evt.agent]) {
+        pulseVisual(NEXT_AGENT[evt.agent], evt.agent, "forward");
       }
       setAgentState(evt.agent, "active", "working");
       break;
@@ -242,11 +268,11 @@ function handleEvent(evt, replay = false) {
       feedLine("advocate", line, info.verdict === "approve" ? "good" : "review");
       if (info.verdict === "approve") {
         setAgentState("advocate", "done", "approved");
-        if (scene()) scene().pulse("advocate", "workhorse", 0x34d399);
+        pulseVisual("advocate", "workhorse", "approve");
       } else {
         setAgentState("advocate", "revise", "sent back");
         setAgentState("workhorse", "revise", "revising");
-        if (scene()) scene().pulse("advocate", "workhorse", 0xfb7185);
+        pulseVisual("advocate", "workhorse", "revise");
       }
       break;
     }
