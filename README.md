@@ -38,15 +38,26 @@ The loop runs until the plan is approved (or the revision budget is exhausted, i
 - **Saved plans + instant replay** — keep plans in the browser, reopen them, or replay the agent run with zero API calls
 - **Exports** — Markdown, JSON, print; interactive checklist saved in `localStorage`
 
-### The CSS + SVG frontend
+### The editorial frontend
 
-The UI uses **no canvas, no WebGL, and no external runtime libraries**:
+The UI is an original, dependency-free **Swiss editorial interface**: warm paper, ink-black rules, cobalt blue, and a signal-yellow accent. There is no canvas, WebGL, CDN, web font, or runtime library.
 
-- an animated CSS starfield and luminous gradient background;
-- two live **agent constellations** — three glowing CSS orbs around a planning core, connected by SVG pulse links;
-- agents light up while working, turn green when done, and fire a **red pulse back to Workhorse** when the Devil's Advocate rejects a draft;
-- glassmorphism, bento grids, scroll reveals, animated gradients, and a responsive mobile layout;
-- content is visible by default, so a JavaScript failure cannot turn the page black.
+- a product-led hero that shows a real rejected draft becoming an approved plan;
+- oversized typography, visible grid lines, square controls, and hard offset shadows instead of generic glass cards and gradient orbs;
+- a live agent room with a three-step pipeline, explicit revision/approval handoffs, and an SSE transcript;
+- dense, readable schedule, budget, verification, stress, and what-if views designed as working documents;
+- responsive layouts, keyboard focus states, reduced-motion support, and content that remains visible if JavaScript fails.
+
+#### Frontend references
+
+The redesign studies patterns from high-quality websites and open-source projects; it does not copy their code or assets:
+
+- [Linear](https://linear.app/) — put the real product in the hero and keep the surrounding copy restrained.
+- [Stripe](https://stripe.com/) — dense information with a clear, repeatable section rhythm.
+- [Untitled UI React](https://github.com/untitleduico/react) — semantic component states, consistent tokens, and accessibility discipline.
+- [Dub](https://github.com/dubinc/dub) — a polished product UI with an in-house design language built on accessible primitives.
+- [Editorial UI](https://github.com/Liftof/editorial-ui) — hairline rules, editorial hierarchy, and monospaced data labels.
+- [Awwwards](https://www.awwwards.com/) — art direction and directed motion: the static frame must work before animation is added.
 
 ---
 
@@ -224,10 +235,10 @@ app/
     mastermind.py
     workhorse.py
     advocate.py
-static/                 vanilla CSS + SVG frontend (no build step)
-  index.html
-  styles.css           animated starfield, agent orbs, SVG pulse links
-  app.js               saved plans, replay, what-if diffs, exports
+static/                 dependency-free editorial frontend (no build step)
+  index.html           product-led hero, planner, agent room, results
+  styles.css           Swiss design tokens, responsive UI, directed motion
+  app.js               SSE agent state, saved plans, replay, diffs, exports
 tests/                  21 tests
 Dockerfile              production container
 render.yaml             one-click Render blueprint
@@ -252,7 +263,7 @@ All agents are forced to return strict JSON so the pipeline is machine-checkable
 1. Click **Load demo** → a ₹15,00,000 Bengaluru wedding for 350 guests.
 2. Click **Generate my event plan**. Watch the live transcript:
    - Mastermind derives ₹4,286 per guest and assigns three workstreams.
-   - Workhorse drafts 9 schedule blocks, 12 budget lines, 17 checklist tasks.
+   - Workhorse drafts 9 schedule blocks, 11 budget lines and 20 checklist tasks.
    - Devil's Advocate scores it **42/100** and sends it back: ₹1,50,000 over budget, a dinner/cocktails clash, missing weather + headcount tasks.
    - Workhorse revises; second review scores **100/100 — approved**.
 3. Open **Budget**: donut chart, per-guest rationale, exact total, 8% reserve.

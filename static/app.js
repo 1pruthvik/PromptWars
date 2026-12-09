@@ -1,4 +1,4 @@
-/* The Agent Trio — frontend controller (CSS + SVG edition) */
+/* The Agent Trio — frontend controller (editorial edition) */
 "use strict";
 
 const state = {
@@ -22,8 +22,8 @@ const AGENT_NAMES = {
 const NEXT_AGENT = { workhorse: "mastermind", advocate: "workhorse" };
 const SAVED_KEY = "agent-trio-saved-plans-v1";
 const PALETTE = [
-  "#a78bfa", "#22d3ee", "#34d399", "#fbbf24", "#fb7185", "#60a5fa",
-  "#f472b6", "#a3e635", "#f97316", "#2dd4bf", "#c084fc", "#94a3b8", "#e879f9",
+  "#2447ff", "#d7ff3f", "#d9422b", "#14734a", "#f0a51a", "#7c5ce7",
+  "#12a5b0", "#e45b93", "#4d4d47", "#8fc7ff", "#f2b8a0", "#a6a69e", "#5266df",
 ];
 
 function escapeHtml(value) {
@@ -67,34 +67,34 @@ function toast(message) {
   toast._timer = setTimeout(() => { el.hidden = true; }, 5200);
 }
 
-const LINK_MAP = {
-  "mastermind-workhorse": "mw",
-  "workhorse-advocate": "wa",
-  "advocate-workhorse": "aw",
-};
-
+let flowTimer;
 function setVisualAgent(agent, mode) {
-  $$(`.constellation [data-agent="${agent}"]`).forEach((orb) => {
-    orb.classList.remove("active", "done", "revise");
-    if (mode) orb.classList.add(mode);
+  $$(`.pipeline-step[data-agent="${agent}"]`).forEach((step) => {
+    step.classList.remove("active", "done", "revise");
+    if (mode) step.classList.add(mode);
   });
 }
 
 function pulseVisual(from, to, kind = "forward") {
-  const linkId = LINK_MAP[`${from}-${to}`] || LINK_MAP[`${to}-${from}`];
-  if (!linkId) return;
-  const className = kind === "revise" ? "pulse-bad" : kind === "approve" ? "pulse-good" : "pulse-forward";
-  $$(`.constellation .link-${linkId}`).forEach((link) => {
-    link.classList.remove("pulse-forward", "pulse-bad", "pulse-good");
-    void link.getBoundingClientRect();
-    link.classList.add(className);
-    setTimeout(() => link.classList.remove(className), 1100);
-  });
+  const note = $("#flowNote");
+  if (!note) return;
+  clearTimeout(flowTimer);
+  if (kind === "revise") {
+    note.textContent = "Draft rejected → Workhorse is rebuilding the schedule, budget and checklist.";
+  } else if (kind === "approve") {
+    note.textContent = "Approved → deterministic checks complete. The plan is ready to use.";
+  } else {
+    note.textContent = `${AGENT_NAMES[to] || "Next agent"} is working on the current brief.`;
+  }
+  flowTimer = setTimeout(() => {
+    if (!state.running) note.textContent = "Run complete. Reopen the transcript or replay the argument.";
+  }, 3200);
 }
 
 function resetVisual() {
-  $$(".constellation [data-agent]").forEach((orb) => orb.classList.remove("active", "done", "revise"));
-  $$(".constellation .link").forEach((link) => link.classList.remove("pulse-forward", "pulse-bad", "pulse-good"));
+  $$(".pipeline-step").forEach((step) => step.classList.remove("active", "done", "revise"));
+  const note = $("#flowNote");
+  if (note) note.textContent = "Agents are working. Watch the handoffs and objections below.";
 }
 
 /* ----------------------------- provider ----------------------------- */
@@ -115,8 +115,9 @@ function updateProviderBadge() {
   const badge = $("#providerBadge");
   if (!state.config) return;
   const { provider, engine } = state.config;
-  badge.textContent = provider === "offline" ? "⚡ offline rule engine" : `⚡ ${provider} · ${engine}`;
-  badge.className = `pill ${provider === "offline" ? "pill-warn" : "pill-ok"}`;
+  const label = provider === "offline" ? "Offline rule engine" : `${provider} · ${engine}`;
+  badge.className = `status-pill ${provider === "offline" ? "is-warning" : "is-ok"}`;
+  badge.innerHTML = `<span class="status-dot"></span>${escapeHtml(label)}`;
 }
 
 function updateEngineHint() {
@@ -353,7 +354,7 @@ function renderResults(plan) {
   ].join("");
 
   const ring = $("#scoreRing");
-  ring.style.background = `conic-gradient(${plan.final_score >= 80 ? "var(--green)" : "var(--amber)"} calc(${plan.final_score} * 1%), rgba(255,255,255,.08) 0)`;
+  ring.classList.toggle("is-low", plan.final_score < 80);
   $("#scoreValue").textContent = plan.final_score;
 
   renderOverview(plan);
@@ -574,7 +575,7 @@ function renderWhatIf(plan) {
       </div>
     </div>
     <p class="whatif-preview" id="whatIfPreview"></p>
-    <button class="btn btn-primary btn-sm" id="replanBtn" type="button">Re-plan with the trio</button>
+    <button class="button button-primary button-small" id="replanBtn" type="button">Re-plan with the trio</button>
     <span style="margin-left:10px;font-size:11.5px;color:var(--muted)">All three agents run again on the new numbers, then you see exactly what changed.</span>
     <div id="whatIfDiff"></div>`;
 
@@ -719,8 +720,10 @@ function renderSavedList() {
         <strong>${escapeHtml(entry.title)}</strong>
         <small>${escapeHtml(formatDate(req.event_date))} · ${req.guests} guests · ${escapeHtml(formatMoney(req.budget, req.currency))} · score ${entry.plan.final_score}</small>
       </div>
-      <button class="btn btn-glass btn-sm" data-open="${escapeHtml(entry.id)}" type="button">Open</button>
-      <button class="btn btn-ghost btn-sm" data-delete="${escapeHtml(entry.id)}" type="button">Delete</button>
+      <div class="saved-actions">
+        <button class="button button-outline button-small" data-open="${escapeHtml(entry.id)}" type="button">Open</button>
+        <button class="button button-outline button-small" data-delete="${escapeHtml(entry.id)}" type="button">Delete</button>
+      </div>
     </div>`;
   }).join("");
 
