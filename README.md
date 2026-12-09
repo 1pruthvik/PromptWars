@@ -154,7 +154,7 @@ pip install -r requirements-dev.txt
 PROVIDER=offline pytest -q
 ```
 
-26 tests cover budget math, schedule overlap repair, checklist essentials, all event templates, the 7 code checks, stress scenarios, validation, security headers, CORS, input bounds, the sync API and the SSE stream.
+30 tests cover budget math, schedule overlap repair, checklist essentials, all event templates, the 7 code checks, stress scenarios, validation, security headers, CORS, input bounds, frontend accessibility, SVG badge integrity, the sync API and the SSE stream.
 
 ### Security and privacy notes
 
@@ -272,7 +272,7 @@ static/                 dependency-free editorial frontend (no build step)
   index.html           product-led hero, planner, agent room, results
   styles.css           Swiss design tokens, responsive UI, directed motion
   app.js               SSE agent state, saved plans, replay, diffs, exports
-tests/                  26 tests
+tests/                  30 tests
 Dockerfile              production container
 render.yaml             one-click Render blueprint
 ```
